@@ -8,6 +8,9 @@ local network = {}
 local MAX_GRAFICOS = 3
 local MAX_LINEAS = 8
 local SEGUNDOS_IPS = 2 -- el panel se dibuja cada segundo por el reloj
+local ESPERA_DOCKER = 10 -- segundos hasta reintentar; se duplica en cada fallo
+local ESPERA_DOCKER_MAX = 600
+local MAX_NOMBRE = 17 -- letras que caben junto a la IP
 local ROJO = "${color ff5555}"
 
 local puestos = {}   -- puesto -> interfaz que muestra ahora
@@ -18,6 +21,9 @@ local velocidad = {} -- interfaz -> { down, up } en bytes por segundo
 local ips = {}
 local instante = nil
 local ips_leidas = nil  -- momento de la última lectura de ips
+local redes = {}        -- identificador de red de Docker -> nombre
+local proxima_consulta = 0
+local espera = ESPERA_DOCKER
 
 local function leer(ruta)
     local archivo = io.open(ruta, "r")
@@ -48,6 +54,52 @@ local function leer_ips()
         if interfaz and not ips[interfaz] then ips[interfaz] = ip end
     end
     salida:close()
+end
+
+-- Docker llama a sus puentes br-<identificador de la red>
+local function id_docker(interfaz)
+    return interfaz:match("^br%-(%x+)$")
+end
+
+-- Averigua el nombre de las redes nuevas. Docker se consulta en segundo plano
+-- y solo si falta algún nombre, para no detener el reloj ni cargar el sistema.
+local function leer_redes(conectadas, ahora)
+    local carpeta = os.getenv("XDG_RUNTIME_DIR")
+    if not carpeta then return end
+    local ruta = carpeta .. "/conky-redes-docker"
+
+    local falta = false
+    for _, interfaz in ipairs(conectadas) do
+        local id = id_docker(interfaz)
+        if id and not redes[id] then falta = true end
+    end
+    if not falta then
+        proxima_consulta, espera = 0, ESPERA_DOCKER
+        return
+    end
+
+    local archivo = io.open(ruta, "r")
+    if archivo then
+        for linea in archivo:lines() do
+            local id, nombre = linea:match("^(%x+) ([%w_.-]+)$")
+            if id then redes[id] = nombre end
+        end
+        archivo:close()
+        os.remove(ruta)
+    elseif ahora >= proxima_consulta then
+        os.execute(string.format("(timeout 5 docker network ls --format '{{.ID}} {{.Name}}'"
+            .. " > '%s.tmp' && mv '%s.tmp' '%s') > /dev/null 2>&1 &", ruta, ruta, ruta))
+        proxima_consulta = ahora + espera
+        espera = math.min(espera * 2, ESPERA_DOCKER_MAX)
+    end
+end
+
+local function nombre_visible(interfaz)
+    local id = id_docker(interfaz)
+    local nombre = id and redes[id]
+    if not nombre then return interfaz end
+    if #nombre > MAX_NOMBRE then return nombre:sub(1, MAX_NOMBRE - 1) .. "…" end
+    return nombre
 end
 
 local function repartir(conectadas)
@@ -123,6 +175,7 @@ local function actualizar()
         leer_ips()
         ips_leidas = ahora
     end
+    leer_redes(conectadas, ahora)
     repartir(conectadas)
 end
 
@@ -140,7 +193,7 @@ end
 local function cabecera(interfaz)
     -- En rojo, una interfaz física conectada pero sin IP
     local alerta = not ips[interfaz] and es_fisica(interfaz)
-    return (alerta and ROJO or "") .. interfaz .. ":\n${alignr 0}${voffset -14}"
+    return (alerta and ROJO or "") .. nombre_visible(interfaz) .. ":\n${alignr 0}${voffset -14}"
         .. (ips[interfaz] or "No Address") .. (alerta and "${color}" or "")
 end
 
