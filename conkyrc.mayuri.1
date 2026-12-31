@@ -22,6 +22,7 @@ conky.config = {
     draw_outline = false,
     draw_shades = false,
     default_color = 'ffffff',
+    color1 = 'ff5555', -- alertas
     cpu_avg_samples = 2,
     net_avg_samples = 2,
     out_to_stderr = false,
@@ -40,7 +41,7 @@ ${voffset 4}uptime: $uptime
 ${voffset -36}
 
 ${voffset 32}${font Futura:size=12}CPU:${font}
-${alignr 100}${voffset -20}${font Futura:size=12}${cpu cpu0}%${font}
+${alignr 100}${voffset -20}${font Futura:size=12}${if_match ${cpu cpu0} >= 95}${color1}${endif}${cpu cpu0}%${color}${font}
 ${voffset 4}cpu01:
 ${alignr 180}${voffset -16}${cpu cpu1}%
 ${alignr 100}${voffset -16}${freq_g 1}GHz
@@ -92,13 +93,13 @@ ${alignr 100}${voffset -16}${freq_g 16}GHz
 
 
 ${voffset 8}${font Futura:size=12}MEMORY:${font}
-${alignr 100}${voffset -20}${font Futura:size=12}$memperc%${font}
+${alignr 100}${voffset -20}${font Futura:size=12}${if_match ${memperc} >= 90}${color1}${endif}$memperc%${color}${font}
 ${voffset 4}used:
 ${alignr 100}${voffset -16}$mem
 ${voffset 4}total:
 ${alignr 100}${voffset -16}$memmax
 ${voffset 4}swap:
-${alignr 100}${voffset -16}$swap
+${alignr 100}${voffset -16}${if_match ${swapperc} >= 50}${color1}${endif}$swap${color}
 ${voffset 4}total:
 ${alignr 100}${voffset -16}$swapmax
 
@@ -106,69 +107,69 @@ ${alignr 100}${voffset -16}$swapmax
 ${voffset 8}${font Futura:size=12}PROCESSES:${font}
 ${alignr 100}${voffset -20}${font Futura:size=12}$processes${font}
 ${voffset 4}CPU USED:
-${voffset 4}${top name 1}
+${voffset 4}${if_match ${top cpu 1} >= 25}${color1}${endif}${if_match ${top mem 1} >= 25}${color1}${endif}${top name 1}
 ${alignr 100}${voffset -16}${top pid 1}
 ${alignr 60}${voffset -16}${top cpu 1}
-${alignr 20}${voffset -16}${top mem 1}
-${voffset 4}${top name 2}
+${alignr 20}${voffset -16}${top mem 1}${color}
+${voffset 4}${if_match ${top cpu 2} >= 25}${color1}${endif}${if_match ${top mem 2} >= 25}${color1}${endif}${top name 2}
 ${alignr 100}${voffset -16}${top pid 2}
 ${alignr 60}${voffset -16}${top cpu 2}
-${alignr 20}${voffset -16}${top mem 2}
-${voffset 4}${top name 3}
+${alignr 20}${voffset -16}${top mem 2}${color}
+${voffset 4}${if_match ${top cpu 3} >= 25}${color1}${endif}${if_match ${top mem 3} >= 25}${color1}${endif}${top name 3}
 ${alignr 100}${voffset -16}${top pid 3}
 ${alignr 60}${voffset -16}${top cpu 3}
-${alignr 20}${voffset -16}${top mem 3}
-${voffset 4}${top name 4}
+${alignr 20}${voffset -16}${top mem 3}${color}
+${voffset 4}${if_match ${top cpu 4} >= 25}${color1}${endif}${if_match ${top mem 4} >= 25}${color1}${endif}${top name 4}
 ${alignr 100}${voffset -16}${top pid 4}
 ${alignr 60}${voffset -16}${top cpu 4}
-${alignr 20}${voffset -16}${top mem 4}
-${voffset 4}${top name 5}
+${alignr 20}${voffset -16}${top mem 4}${color}
+${voffset 4}${if_match ${top cpu 5} >= 25}${color1}${endif}${if_match ${top mem 5} >= 25}${color1}${endif}${top name 5}
 ${alignr 100}${voffset -16}${top pid 5}
 ${alignr 60}${voffset -16}${top cpu 5}
-${alignr 20}${voffset -16}${top mem 5}
-${voffset 4}${top name 6}
+${alignr 20}${voffset -16}${top mem 5}${color}
+${voffset 4}${if_match ${top cpu 6} >= 25}${color1}${endif}${if_match ${top mem 6} >= 25}${color1}${endif}${top name 6}
 ${alignr 100}${voffset -16}${top pid 6}
 ${alignr 60}${voffset -16}${top cpu 6}
-${alignr 20}${voffset -16}${top mem 6}
-${voffset 4}${top name 7}
+${alignr 20}${voffset -16}${top mem 6}${color}
+${voffset 4}${if_match ${top cpu 7} >= 25}${color1}${endif}${if_match ${top mem 7} >= 25}${color1}${endif}${top name 7}
 ${alignr 100}${voffset -16}${top pid 7}
 ${alignr 60}${voffset -16}${top cpu 7}
-${alignr 20}${voffset -16}${top mem 7}
-${voffset 4}${top name 8}
+${alignr 20}${voffset -16}${top mem 7}${color}
+${voffset 4}${if_match ${top cpu 8} >= 25}${color1}${endif}${if_match ${top mem 8} >= 25}${color1}${endif}${top name 8}
 ${alignr 100}${voffset -16}${top pid 8}
 ${alignr 60}${voffset -16}${top cpu 8}
-${alignr 20}${voffset -16}${top mem 8}
+${alignr 20}${voffset -16}${top mem 8}${color}
 ${voffset 4}MEMORY USED:
-${voffset 4}${top_mem name 1}
+${voffset 4}${if_match ${top_mem cpu 1} >= 25}${color1}${endif}${if_match ${top_mem mem 1} >= 25}${color1}${endif}${top_mem name 1}
 ${alignr 100}${voffset -16}${top_mem pid 1}
 ${alignr 60}${voffset -16}${top_mem cpu 1}
-${alignr 20}${voffset -16}${top_mem mem 1}
-${voffset 4}${top_mem name 2}
+${alignr 20}${voffset -16}${top_mem mem 1}${color}
+${voffset 4}${if_match ${top_mem cpu 2} >= 25}${color1}${endif}${if_match ${top_mem mem 2} >= 25}${color1}${endif}${top_mem name 2}
 ${alignr 100}${voffset -16}${top_mem pid 2}
 ${alignr 60}${voffset -16}${top_mem cpu 2}
-${alignr 20}${voffset -16}${top_mem mem 2}
-${voffset 4}${top_mem name 3}
+${alignr 20}${voffset -16}${top_mem mem 2}${color}
+${voffset 4}${if_match ${top_mem cpu 3} >= 25}${color1}${endif}${if_match ${top_mem mem 3} >= 25}${color1}${endif}${top_mem name 3}
 ${alignr 100}${voffset -16}${top_mem pid 3}
 ${alignr 60}${voffset -16}${top_mem cpu 3}
-${alignr 20}${voffset -16}${top_mem mem 3}
-${voffset 4}${top_mem name 4}
+${alignr 20}${voffset -16}${top_mem mem 3}${color}
+${voffset 4}${if_match ${top_mem cpu 4} >= 25}${color1}${endif}${if_match ${top_mem mem 4} >= 25}${color1}${endif}${top_mem name 4}
 ${alignr 100}${voffset -16}${top_mem pid 4}
 ${alignr 60}${voffset -16}${top_mem cpu 4}
-${alignr 20}${voffset -16}${top_mem mem 4}
-${voffset 4}${top_mem name 5}
+${alignr 20}${voffset -16}${top_mem mem 4}${color}
+${voffset 4}${if_match ${top_mem cpu 5} >= 25}${color1}${endif}${if_match ${top_mem mem 5} >= 25}${color1}${endif}${top_mem name 5}
 ${alignr 100}${voffset -16}${top_mem pid 5}
 ${alignr 60}${voffset -16}${top_mem cpu 5}
-${alignr 20}${voffset -16}${top_mem mem 5}
-${voffset 4}${top_mem name 6}
+${alignr 20}${voffset -16}${top_mem mem 5}${color}
+${voffset 4}${if_match ${top_mem cpu 6} >= 25}${color1}${endif}${if_match ${top_mem mem 6} >= 25}${color1}${endif}${top_mem name 6}
 ${alignr 100}${voffset -16}${top_mem pid 6}
 ${alignr 60}${voffset -16}${top_mem cpu 6}
-${alignr 20}${voffset -16}${top_mem mem 6}
-${voffset 4}${top_mem name 7}
+${alignr 20}${voffset -16}${top_mem mem 6}${color}
+${voffset 4}${if_match ${top_mem cpu 7} >= 25}${color1}${endif}${if_match ${top_mem mem 7} >= 25}${color1}${endif}${top_mem name 7}
 ${alignr 100}${voffset -16}${top_mem pid 7}
 ${alignr 60}${voffset -16}${top_mem cpu 7}
-${alignr 20}${voffset -16}${top_mem mem 7}
-${voffset 4}${top_mem name 8}
+${alignr 20}${voffset -16}${top_mem mem 7}${color}
+${voffset 4}${if_match ${top_mem cpu 8} >= 25}${color1}${endif}${if_match ${top_mem mem 8} >= 25}${color1}${endif}${top_mem name 8}
 ${alignr 100}${voffset -16}${top_mem pid 8}
 ${alignr 60}${voffset -16}${top_mem cpu 8}
-${alignr 20}${voffset -16}${top_mem mem 8}
+${alignr 20}${voffset -16}${top_mem mem 8}${color}
 ]]

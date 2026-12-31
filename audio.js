@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 const {execFileSync}=require('child_process');
 
-const NAME_MAX=28;
+const NAME_MAX=22;
 const COLOR_MUTED='ff5555';
 const COLOR_PAUSED='888888';
 
@@ -84,13 +84,18 @@ function escape(text){
     return text.replace(/[\r\n]/g,' ').replace(/\$/g,'$$$$').replace(/#/g,'\\#');
 }
 
+// Caracteres que caben en el nombre; el aviso de silenciado ocupa parte de la fila
+function nameMax(object){
+    return NAME_MAX-(object.fields.Mute==='yes'?4:0);
+}
+
 function printRow(name,object){
     const muted=object.fields.Mute==='yes',
         paused=object.fields.Corked==='yes',
         color=muted?COLOR_MUTED:paused?COLOR_PAUSED:'',
         volume=`${muted?'[muted] ':''}${getVolume(object)}%`;
 
-    console.log(`\${voffset 4}\${color ${color}}${name}\${alignr 20}${volume}\${color}`);
+    console.log(`\${voffset 4}\${color ${color}}${name}\${alignr 0}${volume}\${color}`);
 
     return color;
 }
@@ -98,10 +103,10 @@ function printRow(name,object){
 function printDevice(device,streams,emptyText){
     const battery=getBattery(device.props['api.bluez5.address']),
         suffix=battery?` (bat. ${battery}%)`:'',
-        name=cut(device.fields.Description||device.fields.Name,NAME_MAX-suffix.length),
+        name=cut(device.fields.Description||device.fields.Name,nameMax(device)-suffix.length),
         color=printRow(escape(name)+suffix,device);
 
-    console.log(`\${voffset 4}\${color ${color}}\${execbar 5,278 echo ${Math.min(getVolume(device),100)}}\${color}`);
+    console.log(`\${voffset 4}\${color ${color}}\${execbar 5,198 echo ${Math.min(getVolume(device),100)}}\${color}`);
 
     if(streams.length===0){
         console.log(`\${voffset 4}   \${color ${COLOR_PAUSED}}${emptyText}\${color}`);
@@ -110,7 +115,7 @@ function printDevice(device,streams,emptyText){
     for(const stream of streams){
         const app=stream.props['application.name']||stream.props['media.name']||'desconocido';
 
-        printRow(`   ${escape(cut(app,NAME_MAX-3))}`,stream);
+        printRow(`   ${escape(cut(app,nameMax(stream)-3))}`,stream);
     }
 }
 

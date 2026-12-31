@@ -36,14 +36,11 @@ conky.config = {
 }
 
 conky.text = [[
-${font Futura:size=12}I/O:${font}
-${voffset 4}read: ${diskio_read /dev/nvme0n1}
-${diskiograph_read nvme0n1 40,200}
-${voffset -2}write: ${diskio_write /dev/nvme0n1}
-${diskiograph_write nvme0n1 40,200}
+${font Futura:size=12}AUDIO:${font}
+${execpi 2 node ~/.conky/audio.js }
 
 
-${voffset 2}${font Futura:size=12}NETWORK:${font}
-${voffset 4}gw:
-${alignr 0}${voffset -16}${gw_ip}${lua net_actualizar}
+${voffset 8}${font Futura:size=12}NETWORK:${font}
+${voffset -10}${hr 2}
+${voffset -2}${lua_parse net_gw}${lua net_actualizar}
 ]] .. network.texto()

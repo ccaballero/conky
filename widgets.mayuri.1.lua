@@ -5,6 +5,14 @@ package.path = package.path .. ";/home/jacobian/.conky/?.lua"
 
 local commons = require("commons")
 
+local ALERT_COLOR = 0xff5555
+
+-- Rojo si el valor de la variable de conky llega al límite
+local function alert_color(variable, limit, color)
+    local value = tonumber(conky_parse('${' .. variable .. '}'))
+    return value and value >= limit and ALERT_COLOR or color
+end
+
 function conky_widgets()
     local cs = conky_surface()
 
@@ -15,7 +23,7 @@ function conky_widgets()
     local r = 128
     local color = 0xffffff
 
-    commons.ring('cpu', 'cpu0',  100, color, 0.2, color, 1.0, 266, 155, r-(16*7)+3, 5,   0, 360)
+    commons.ring('cpu', 'cpu0',  100, color, 0.2, alert_color('cpu cpu0', 95, color), 1.0, 266, 155, r-(16*7)+3, 5,   0, 360)
     commons.ring('cpu', 'cpu1',  100, color, 0.2, color, 1.0, 266, 235, r-(16*7)+3, 5,   0,  90)
     commons.ring('cpu', 'cpu2',  100, color, 0.2, color, 1.0, 266, 235, r-(16*7)+3, 5,  90, 180)
     commons.ring('cpu', 'cpu3',  100, color, 0.2, color, 1.0, 266, 235, r-(16*7)+3, 5, 180, 270)
@@ -33,8 +41,8 @@ function conky_widgets()
     commons.ring('cpu', 'cpu15', 100, color, 0.2, color, 1.0, 266, 475, r-(16*7)+3, 5, 180, 270)
     commons.ring('cpu', 'cpu16', 100, color, 0.2, color, 1.0, 266, 475, r-(16*7)+3, 5, 270, 360)
 
-    commons.ring('memperc',  '', 100, color, 0.2, color, 1.0, 266, 555, r-(16*7)+3, 5,   0, 360)
-    commons.ring('swapperc', '', 100, color, 0.2, color, 1.0, 266, 635, r-(16*7)+3, 5,   0, 360)
+    commons.ring('memperc',  '', 100, color, 0.2, alert_color('memperc', 90, color), 1.0, 266, 555, r-(16*7)+3, 5,   0, 360)
+    commons.ring('swapperc', '', 100, color, 0.2, alert_color('swapperc', 50, color), 1.0, 266, 635, r-(16*7)+3, 5,   0, 360)
 
     commons.round_rect(  5, 157, 200, 2, 0, color, 1.0)
     commons.round_rect(  5, 537, 200, 2, 0, color, 1.0)

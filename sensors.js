@@ -102,20 +102,29 @@ function getRamTemps(){
     return temps;
 }
 
+const COLOR_ALERT='ff5555';
+
+// Temperaturas desde las que una fila se destaca en rojo
+const RAM_ALERT=70; // punto medio entre su high (55) y su crit (85)
+const CPU_ALERT=100;
+const NVME_ALERT=85;
+
 const bars=[];
 
 // Imprime una fila (nombre y valor actual) y guarda los datos de su barra
-function printRow(name,current,high,crit){
+function printRow(name,current,high,crit,limit){
+    const alert=parseFloat(current)>=limit;
+
     console.log(`\${voffset 4}${name}:`);
-    console.log(`\${alignr 180}\${voffset -16}${current}`);
-    bars.push([current,high,crit].map(value=>parseFloat(value)||0).join(' '));
+    console.log(`\${alignr 180}\${voffset -16}${alert?`\${color ${COLOR_ALERT}}${current}\${color}`:current}`);
+    bars.push([current,high,crit,alert?1:0].map(value=>parseFloat(value)||0).join(' '));
 }
 
 function printRam(number,current){
-    printRow(`ram ${number}`,current,55,85);
+    printRow(`ram ${number}`,current,55,85,RAM_ALERT);
 }
 
-// Una línea por fila, en el mismo orden: actual, high y crit (0 si no tiene)
+// Una línea por fila, en el mismo orden: actual, high y crit (0 si no tiene) y 1 si va en rojo
 function writeBars(){
     const temp=`${BARS_FILE}.${process.pid}`;
 
@@ -180,7 +189,7 @@ try{
                 const temps=parseTemps(line);
 
                 if(temps){
-                    printRow('nvme 0',temps.current,89.8,94.8);
+                    printRow('nvme 0',temps.current,89.8,94.8,NVME_ALERT);
                 }
             }
 
@@ -230,7 +239,7 @@ try{
             const temps=parseTemps(line);
 
             if(temps){
-                printRow('cpu',temps.current,temps.high,temps.crit);
+                printRow('cpu',temps.current,temps.high,temps.crit,CPU_ALERT);
             }
         }
 
@@ -245,7 +254,7 @@ try{
             ){
                 const coreNum=matchCore[1].padStart(2, '0');
 
-                printRow(`core ${coreNum}`,temps.current,temps.high,temps.crit);
+                printRow(`core ${coreNum}`,temps.current,temps.high,temps.crit,CPU_ALERT);
             }
         }
     }

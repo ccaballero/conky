@@ -7,6 +7,7 @@ local network = {}
 
 local MAX_GRAFICOS = 3
 local MAX_LINEAS = 8
+local ROJO = "${color ff5555}"
 
 local puestos = {}   -- puesto -> interfaz que muestra ahora
 local ultimo = {}    -- puesto -> última interfaz que lo usó
@@ -132,7 +133,29 @@ local function legible(valor)
 end
 
 local function cabecera(interfaz)
-    return interfaz .. ":\n${alignr 0}${voffset -16}" .. (ips[interfaz] or "No Address")
+    -- En rojo, una interfaz física conectada pero sin IP
+    local alerta = not ips[interfaz] and es_fisica(interfaz)
+    return (alerta and ROJO or "") .. interfaz .. ":\n${alignr 0}${voffset -16}"
+        .. (ips[interfaz] or "No Address") .. (alerta and "${color}" or "")
+end
+
+-- Hay ruta por defecto (IPv4) si el destino es 0 y no es una ruta de rechazo
+local function hay_salida()
+    for linea in io.lines("/proc/net/route") do
+        local destino, flags, mascara =
+            linea:match("^%S+%s+(%x+)%s+%x+%s+(%x+)%s+%S+%s+%S+%s+%S+%s+(%x+)")
+        if destino == "00000000" and mascara == "00000000"
+            and math.floor(tonumber(flags, 16) / 0x200) % 2 == 0 then
+            return true
+        end
+    end
+    return false
+end
+
+function conky_net_gw()
+    local valor = "gw:\n${alignr 0}${voffset -16}"
+    if hay_salida() then return valor .. "${gw_ip}" end
+    return ROJO .. valor .. "No Gateway${color}"
 end
 
 -- Se llama una vez por ciclo, antes que las demás

@@ -22,6 +22,7 @@ conky.config = {
     draw_outline = false,
     draw_shades = false,
     default_color = 'ffffff',
+    color1 = 'ff5555', -- alertas
     cpu_avg_samples = 2,
     net_avg_samples = 2,
     out_to_stderr = false,
@@ -42,20 +43,23 @@ ${execpi 2 node ~/.conky/sensors.js }
 
 
 ${voffset -8}${font Futura:size=12}PARTITIONS:${font}
-${voffset 4}/
+${voffset 4}${if_match ${fs_used_perc /} >= 90}${color1}${endif}/
 ${alignr 180}${voffset -16}${fs_used /}
 ${alignr 100}${voffset -16}${fs_free /}
-${alignr  20}${voffset -16}${fs_used_perc /}%
-${voffset 4}/efi
+${alignr  20}${voffset -16}${fs_used_perc /}%${color}
+${voffset 4}${if_match ${fs_used_perc /efi} >= 90}${color1}${endif}/efi
 ${alignr 180}${voffset -16}${fs_used /efi}
 ${alignr 100}${voffset -16}${fs_free /efi}
-${alignr  20}${voffset -16}${fs_used_perc /efi}%
-${voffset 4}windows
+${alignr  20}${voffset -16}${fs_used_perc /efi}%${color}
+${voffset 4}${if_match ${fs_used_perc /mnt/windows} >= 90}${color1}${endif}windows
 ${alignr 180}${voffset -16}${fs_used /mnt/windows}
 ${alignr 100}${voffset -16}${fs_free /mnt/windows}
-${alignr  20}${voffset -16}${fs_used_perc /mnt/windows}%
+${alignr  20}${voffset -16}${fs_used_perc /mnt/windows}%${color}
 
 
-${voffset 8}${font Futura:size=12}AUDIO:${font}
-${execpi 2 node ~/.conky/audio.js }
+${voffset 8}${font Futura:size=12}I/O:${font}
+${voffset 4}read: ${diskio_read /dev/nvme0n1}
+${diskiograph_read nvme0n1 40,278}
+${voffset -2}write: ${diskio_write /dev/nvme0n1}
+${diskiograph_write nvme0n1 40,278}
 ]]

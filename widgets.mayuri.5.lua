@@ -17,7 +17,7 @@ function conky_widgets()
     local color = 0xffffff
 
     commons.round_rect(  5,  24, 200, 2, 0, color, 1.0)
-    commons.round_rect(  5, 224, 200, 2, 0, color, 1.0)
+    -- La línea de NETWORK va en el texto (hr): su altura depende de AUDIO
 
     cairo_destroy(cr)
 end

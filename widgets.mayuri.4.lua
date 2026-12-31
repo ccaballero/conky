@@ -8,6 +8,8 @@ local commons = require("commons")
 local runtime_dir = os.getenv('XDG_RUNTIME_DIR')
     or '/run/user/' .. io.popen('id -u'):read('*l')
 
+local ALERT_COLOR = 0xff5555
+
 -- Barras de la tabla SENSORS: el final es el crit y la marca es el high.
 -- Los datos los escribe sensors.js, una línea por fila de la tabla.
 local function sensor_bars(x, y, w, h, row_height, color)
@@ -16,12 +18,14 @@ local function sensor_bars(x, y, w, h, row_height, color)
     if not file then return end
 
     for line in file:lines() do
-        local current, high, crit = line:match('(%S+) (%S+) (%S+)')
+        local current, high, crit, alert = line:match('(%S+) (%S+) (%S+) (%S+)')
         current, high, crit = tonumber(current), tonumber(high), tonumber(crit)
 
         if crit and crit > 0 then
             local fill = w * math.max(0, math.min(current / crit, 1))
             local mark = w * math.min(high / crit, 1)
+
+            local color = alert == '1' and ALERT_COLOR or color
 
             commons.round_rect(x, y, w, h, 0, color, 0.2)
             commons.round_rect(x, y, fill, h, 0, color, 1.0)

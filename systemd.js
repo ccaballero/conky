@@ -212,6 +212,11 @@ const PERSISTENCIA_OFF='x';
 const INICIADO_ON='o';   // El servicio está corriendo [1]
 const INICIADO_OFF=' '; // El servicio está detenido [1]
 const INICIADO_FALLO='!'; // El servicio falló
+const COLOR_ALERTA='ff5555';
+
+// Servicios que se destacan mientras corren, aunque no fallen:
+// debug-shell abre una consola de root sin contraseña
+const PELIGROSOS_SI_CORREN=new Set(['debug-shell']);
 
 try {
     // Comando 1: Leer archivos de unidad del disco (Habilitado/Deshabilitado)
@@ -341,14 +346,18 @@ try {
                 INICIADO_ON:
                 INICIADO_OFF;
 
+        const alerta=
+            serviciosFallidos.has(servicio)||
+            (PELIGROSOS_SI_CORREN.has(servicio)&&serviciosCorriendo.has(servicio));
+
         // Almacenar datos para ordenar alfabéticamente
         // Usamos ${goto} y ${alignr} para que las columnas no se desalinien por el largo del texto
         serviciosFormateados
         .push({
             nombre:servicio,
             salidaConky:
-                `\${voffset 4}${servicio}\n`+
-                `\${alignr 30}\${voffset -16}${estaIniciado}\n`+
+                `\${voffset 4}${alerta?`\${color ${COLOR_ALERTA}}`:''}${servicio}\n`+
+                `\${alignr 30}\${voffset -16}${estaIniciado}${alerta?'\${color}':''}\n`+
                 `\${alignr 40}\${voffset -16}${persistencia}`
         });
     }

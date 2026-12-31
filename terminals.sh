@@ -21,15 +21,17 @@ function limpiar(s) {
 }
 
 # Segunda línea de una conexión, partida para que quepa en la columna
-function detalle(prefijo, texto,    p) {
+# Las entrantes ("from") se destacan en rojo
+function detalle(prefijo, texto,    p, ini, fin) {
+    if (prefijo == "from") { ini = "${color " COLOR_ALERTA "}"; fin = "${color}"; }
     texto = prefijo " " texto;
     p = index(texto, "@");
     if (length(texto) > ANCHO && p && p <= ANCHO) {
-        print "${voffset 4}${goto 15}" substr(texto, 1, p);
+        print "${voffset 4}${goto 15}" ini substr(texto, 1, p) fin;
         texto = substr(texto, p + 1);
     }
     for (; texto != ""; texto = substr(texto, ANCHO + 1))
-        print "${voffset 4}${goto 15}" substr(texto, 1, ANCHO);
+        print "${voffset 4}${goto 15}" ini substr(texto, 1, ANCHO) fin;
 }
 
 # Destino de un cliente ssh, leído de sus argumentos exactos
@@ -109,6 +111,7 @@ $1 == "R" {
 }
 
 BEGIN {
+    COLOR_ALERTA = "ff5555";
     ANCHO = 30; # caracteres que caben en las líneas from/to
     split("ene feb mar abr may jun jul ago sep oct nov dic", mes, " ");
     hoy = strftime("%Y-") (strftime("%m") + 0) "-" (strftime("%d") + 0);
