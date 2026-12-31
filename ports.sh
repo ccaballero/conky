@@ -20,7 +20,22 @@ sudo -n ss -tulpn | awk 'NR>1 {
     
     if (!vistos[clave]) {
         vistos[clave] = 1;
-        print "${voffset 4}" proto "/" puerto "${alignr 0}" proc;
+        # Los puertos temporales (asignados al azar) se agrupan por programa;
+        # los que no tienen dueño conocido se muestran siempre uno por uno
+        if (puerto + 0 >= 32768 && proc != "Desconocido") {
+            grupo = proto SUBSEP proc;
+            cantidad[grupo]++;
+            ultimo[grupo] = puerto;
+        } else {
+            print "${voffset 4}" proto "/" puerto "${alignr 0}" proc;
+        }
+    }
+}
+END {
+    for (grupo in cantidad) {
+        split(grupo, g, SUBSEP);
+        etiqueta = (cantidad[grupo] > 1) ? " x" cantidad[grupo] : "/" ultimo[grupo];
+        print "${voffset 4}" g[1] etiqueta "${alignr 0}" g[2];
     }
 }' | sort -V -k2
 

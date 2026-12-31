@@ -109,7 +109,7 @@ $1 == "R" {
 }
 
 BEGIN {
-    ANCHO = 24; # caracteres que caben en las líneas from/to
+    ANCHO = 30; # caracteres que caben en las líneas from/to
     split("ene feb mar abr may jun jul ago sep oct nov dic", mes, " ");
     hoy = strftime("%Y-") (strftime("%m") + 0) "-" (strftime("%d") + 0);
 }
@@ -132,7 +132,7 @@ END {
             hora = inicio[remota[t]];
             etiqueta = "ssh";
         }
-        programa = substr(programa, 1, length(hora) > 5 ? 7 : 12);
+        programa = substr(programa, 1, length(hora) > 5 ? 11 : 16);
         print "${voffset 4}" etiqueta "${goto 50}" programa "${alignr 0}" hora;
 
         if (t in remota) {

@@ -15,7 +15,7 @@ function conky_widgets()
     local r = 128
     local color = 0xffffff
 
-    commons.round_rect(  5, 23, 160, 2, 0, color, 1.0)
+    commons.round_rect(  5, 23, 200, 2, 0, color, 1.0)
 
     cairo_destroy(cr)
 end
