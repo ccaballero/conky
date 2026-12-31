@@ -6,17 +6,17 @@ conky.config = {
     double_buffer = true,
     use_xft = true,
     text_alpha = 1.0,
-    font = 'Futura:size=9',
+    font = 'Futura:size=8',
     own_window = true,
     own_window_class = 'Conky',
     own_window_color = '#00000000',
     own_window_type = 'desktop',
     own_window_hints = 'undecorated,below,sticky,skip_taskbar,skip_pager',
-    gap_x = 838,
+    gap_x = 758,
     gap_y = 10,
     alignment = 'top_left',
-    minimum_width = 300,
-    maximum_width = 300,
+    minimum_width = 270,
+    maximum_width = 270,
     draw_borders = false,
     draw_graph_borders = true,
     draw_outline = false,
@@ -33,33 +33,33 @@ conky.config = {
 }
 
 conky.text = [[
-${voffset 10}${alignr 0}${font GeosansLight:size=16}${time %e de %B del %Y}${font}
+${voffset 10}${alignr 0}${font GeosansLight:size=14}${time %e de %B del %Y}${font}
 ${alignr 0}${voffset 4}${time %A}
 
 
-${voffset 48}${font Futura:size=12}SENSORS:${font}
-${execpi 2 node ~/.conky/sensors.js }
+${voffset 43}${font Futura:size=11}SENSORS:${font}
+${execpi 6 node ~/.conky/sensors.js }
 
 
 
-${voffset -8}${font Futura:size=12}PARTITIONS:${font}
+${voffset -8}${font Futura:size=11}PARTITIONS:${font}
 ${voffset 4}${if_match ${fs_used_perc /} >= 90}${color1}${endif}/
-${alignr 180}${voffset -16}${fs_used /}
-${alignr 100}${voffset -16}${fs_free /}
-${alignr  20}${voffset -16}${fs_used_perc /}%${color}
+${alignr 162}${voffset -14}${fs_used /}
+${alignr 90}${voffset -14}${fs_free /}
+${alignr  18}${voffset -14}${fs_used_perc /}%${color}
 ${voffset 4}${if_match ${fs_used_perc /efi} >= 90}${color1}${endif}/efi
-${alignr 180}${voffset -16}${fs_used /efi}
-${alignr 100}${voffset -16}${fs_free /efi}
-${alignr  20}${voffset -16}${fs_used_perc /efi}%${color}
+${alignr 162}${voffset -14}${fs_used /efi}
+${alignr 90}${voffset -14}${fs_free /efi}
+${alignr  18}${voffset -14}${fs_used_perc /efi}%${color}
 ${voffset 4}${if_match ${fs_used_perc /mnt/windows} >= 90}${color1}${endif}windows
-${alignr 180}${voffset -16}${fs_used /mnt/windows}
-${alignr 100}${voffset -16}${fs_free /mnt/windows}
-${alignr  20}${voffset -16}${fs_used_perc /mnt/windows}%${color}
+${alignr 162}${voffset -14}${fs_used /mnt/windows}
+${alignr 90}${voffset -14}${fs_free /mnt/windows}
+${alignr  18}${voffset -14}${fs_used_perc /mnt/windows}%${color}
 
 
-${voffset 8}${font Futura:size=12}I/O:${font}
+${voffset 8}${font Futura:size=11}I/O:${font}
 ${voffset 4}read: ${diskio_read /dev/nvme0n1}
-${diskiograph_read nvme0n1 40,278}
+${diskiograph_read nvme0n1 36,250}
 ${voffset -2}write: ${diskio_write /dev/nvme0n1}
-${diskiograph_write nvme0n1 40,278}
+${diskiograph_write nvme0n1 36,250}
 ]]

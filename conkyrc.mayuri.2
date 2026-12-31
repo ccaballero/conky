@@ -6,17 +6,17 @@ conky.config = {
     double_buffer = true,
     use_xft = true,
     text_alpha = 1.0,
-    font = 'Futura:size=9',
+    font = 'Futura:size=8',
     own_window = true,
     own_window_class = 'Conky',
     own_window_color = '#00000000',
     own_window_type = 'desktop',
     own_window_hints = 'undecorated,below,sticky,skip_taskbar,skip_pager',
-    gap_x = 358,
-    gap_y = 144,
+    gap_x = 326,
+    gap_y = 129,
     alignment = 'top_left',
-    minimum_width = 220,
-    maximum_width = 220,
+    minimum_width = 198,
+    maximum_width = 198,
     draw_borders = false,
     draw_graph_borders = true,
     draw_outline = false,
@@ -32,6 +32,6 @@ conky.config = {
 }
 
 conky.text = [[
-${font Futura:size=12}SYSTEMD:${font}
-${execpi 10 node ~/.conky/systemd.js }
+${font Futura:size=11}SYSTEMD:${font}
+${execpi 30 node ~/.conky/systemd.js }
 ]]

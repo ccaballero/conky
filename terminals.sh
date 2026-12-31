@@ -27,11 +27,11 @@ function detalle(prefijo, texto,    p, ini, fin) {
     texto = prefijo " " texto;
     p = index(texto, "@");
     if (length(texto) > ANCHO && p && p <= ANCHO) {
-        print "${voffset 4}${goto 15}" ini substr(texto, 1, p) fin;
+        print "${voffset 4}${goto 14}" ini substr(texto, 1, p) fin;
         texto = substr(texto, p + 1);
     }
     for (; texto != ""; texto = substr(texto, ANCHO + 1))
-        print "${voffset 4}${goto 15}" ini substr(texto, 1, ANCHO) fin;
+        print "${voffset 4}${goto 14}" ini substr(texto, 1, ANCHO) fin;
 }
 
 # Destino de un cliente ssh, leído de sus argumentos exactos
@@ -136,7 +136,7 @@ END {
             etiqueta = "ssh";
         }
         programa = substr(programa, 1, length(hora) > 5 ? 11 : 16);
-        print "${voffset 4}" etiqueta "${goto 50}" programa "${alignr 0}" hora;
+        print "${voffset 4}" etiqueta "${goto 45}" programa "${alignr 0}" hora;
 
         if (t in remota) {
             ip = origen[remota[t]];

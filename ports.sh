@@ -1,7 +1,8 @@
 #!/bin/bash
 # En rojo: puertos sin dueño conocido y puertos abiertos a la red por programas
 # que no están en CONOCIDOS. Los UDP temporales (juegos, etc.) no se destacan.
-CONOCIDOS="sshd systemd-resolve NetworkManager steam steamwebhelper"
+# "programa" vale para todos sus puertos; "programa:PROTO/puerto", solo para ese.
+CONOCIDOS="sshd systemd-resolve NetworkManager steam steamwebhelper chrome:UDP/5353"
 
 # Fuerza sudo en segundo plano sin TTY y limpia el nombre del proceso
 sudo -n ss -tulpn | awk -v conocidos="$CONOCIDOS" '
@@ -43,7 +44,8 @@ END {
         proto = c[1]; proc = c[2]; puerto = c[3];
         temporal = (puerto + 0 >= 32768);
         alerta = (proc == "Desconocido") ||
-            ((clave in abierto) && !(proc in conocido) && !(temporal && proto == "UDP"));
+            ((clave in abierto) && !(proc in conocido) &&
+            !((proc ":" proto "/" puerto) in conocido) && !(temporal && proto == "UDP"));
 
         # Los puertos temporales (asignados al azar) se agrupan por programa;
         # los que no tienen dueño conocido se muestran siempre uno por uno

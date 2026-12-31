@@ -48,11 +48,11 @@ function conky_widgets()
     local r = 128
     local color = 0xffffff
 
-    commons.round_rect(  5, 157, 280, 2, 0, color, 1.0)
-    commons.round_rect(  5, 697, 280, 2, 0, color, 1.0)
-    commons.round_rect(  5, 817, 280, 2, 0, color, 1.0)
+    commons.round_rect(  5, 141, 252, 2, 0, color, 1.0)
+    commons.round_rect(  5, 625, 252, 2, 0, color, 1.0)
+    commons.round_rect(  5, 733, 252, 2, 0, color, 1.0)
 
-    sensor_bars(145, 168, 140, 5, 20, color)
+    sensor_bars(130, 150, 126, 5, 18, color)
 
     cairo_destroy(cr)
     cairo_surface_destroy(cs)

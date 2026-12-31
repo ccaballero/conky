@@ -116,7 +116,7 @@ function printRow(name,current,high,crit,limit){
     const alert=parseFloat(current)>=limit;
 
     console.log(`\${voffset 4}${name}:`);
-    console.log(`\${alignr 180}\${voffset -16}${alert?`\${color ${COLOR_ALERT}}${current}\${color}`:current}`);
+    console.log(`\${alignr 162}\${voffset -14}${alert?`\${color ${COLOR_ALERT}}${current}\${color}`:current}`);
     bars.push([current,high,crit,alert?1:0].map(value=>parseFloat(value)||0).join(' '));
 }
 

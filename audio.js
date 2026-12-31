@@ -106,7 +106,7 @@ function printDevice(device,streams,emptyText){
         name=cut(device.fields.Description||device.fields.Name,nameMax(device)-suffix.length),
         color=printRow(escape(name)+suffix,device);
 
-    console.log(`\${voffset 4}\${color ${color}}\${execbar 5,198 echo ${Math.min(getVolume(device),100)}}\${color}`);
+    console.log(`\${voffset 4}\${color ${color}}\${execbar 5,178 echo ${Math.min(getVolume(device),100)}}\${color}`);
 
     if(streams.length===0){
         console.log(`\${voffset 4}   \${color ${COLOR_PAUSED}}${emptyText}\${color}`);

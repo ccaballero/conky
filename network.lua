@@ -7,6 +7,7 @@ local network = {}
 
 local MAX_GRAFICOS = 3
 local MAX_LINEAS = 8
+local SEGUNDOS_IPS = 2 -- el panel se dibuja cada segundo por el reloj
 local ROJO = "${color ff5555}"
 
 local puestos = {}   -- puesto -> interfaz que muestra ahora
@@ -16,6 +17,7 @@ local bytes = {}     -- interfaz -> { down, up } acumulados
 local velocidad = {} -- interfaz -> { down, up } en bytes por segundo
 local ips = {}
 local instante = nil
+local ips_leidas = nil  -- momento de la última lectura de ips
 
 local function leer(ruta)
     local archivo = io.open(ruta, "r")
@@ -117,7 +119,10 @@ local function actualizar()
 
     bytes = nuevos
     instante = ahora
-    leer_ips()
+    if not ips_leidas or ahora - ips_leidas >= SEGUNDOS_IPS - 0.1 then
+        leer_ips()
+        ips_leidas = ahora
+    end
     repartir(conectadas)
 end
 
@@ -135,7 +140,7 @@ end
 local function cabecera(interfaz)
     -- En rojo, una interfaz física conectada pero sin IP
     local alerta = not ips[interfaz] and es_fisica(interfaz)
-    return (alerta and ROJO or "") .. interfaz .. ":\n${alignr 0}${voffset -16}"
+    return (alerta and ROJO or "") .. interfaz .. ":\n${alignr 0}${voffset -14}"
         .. (ips[interfaz] or "No Address") .. (alerta and "${color}" or "")
 end
 
@@ -153,7 +158,7 @@ local function hay_salida()
 end
 
 function conky_net_gw()
-    local valor = "gw:\n${alignr 0}${voffset -16}"
+    local valor = "gw:\n${alignr 0}${voffset -14}"
     if hay_salida() then return valor .. "${gw_ip}" end
     return ROJO .. valor .. "No Gateway${color}"
 end
@@ -212,9 +217,9 @@ function network.texto()
         table.insert(partes, (([[
 ${if_match ${lua net_ocupado @} == 1}${lua_parse net_cabecera @}
 ${alignr 0}${voffset 4}down: ${lua net_velocidad @ 1}
-${alignr 0}${lua_graph net_down@ 40,200 0}
+${alignr 0}${lua_graph net_down@ 36,180 0}
 ${alignr 0}${voffset -2}up: ${lua net_velocidad @ 2}
-${alignr 0}${lua_graph net_up@ 40,200 0}
+${alignr 0}${lua_graph net_up@ 36,180 0}
 ${endif}]]):gsub("@", tostring(p))))
     end
     return table.concat(partes) .. "${lua_parse net_extras}\n"
