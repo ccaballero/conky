@@ -7,7 +7,7 @@ local commons = require("commons")
 require("network")
 
 function conky_widgets()
-    local cs = conky_surface()
+    local cs = commons.surface()
 
     if not cs then return end
 
@@ -20,5 +20,6 @@ function conky_widgets()
     -- La línea de NETWORK va en el texto (hr): su altura depende de AUDIO
 
     cairo_destroy(cr)
+    cairo_surface_destroy(cs)
 end
 

@@ -1,4 +1,18 @@
+require 'cairo_xlib'
+
 local helpers = {}
+
+-- Superficie nueva en cada dibujo; hay que destruirla al terminar.
+-- conky_surface() puede conservar la del arranque, que ya no se ve en las
+-- ventanas 'desktop' mientras no cambien de tamaño
+function helpers.surface()
+    if not conky_window then return nil end
+
+    return cairo_xlib_surface_create(
+        conky_window.display, conky_window.drawable, conky_window.visual,
+        conky_window.width, conky_window.height
+    )
+end
 
 function helpers.air_clock(xc, yc, size)
     local offset = 0

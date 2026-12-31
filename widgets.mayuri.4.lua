@@ -39,7 +39,7 @@ local function sensor_bars(x, y, w, h, row_height, color)
 end
 
 function conky_widgets()
-    local cs = conky_surface()
+    local cs = commons.surface()
 
     if not cs then return end
 
@@ -55,5 +55,6 @@ function conky_widgets()
     sensor_bars(145, 168, 140, 5, 20, color)
 
     cairo_destroy(cr)
+    cairo_surface_destroy(cs)
 end
 

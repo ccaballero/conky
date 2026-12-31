@@ -14,7 +14,7 @@ local function alert_color(variable, limit, color)
 end
 
 function conky_widgets()
-    local cs = conky_surface()
+    local cs = commons.surface()
 
     if not cs then return end
 
@@ -49,5 +49,6 @@ function conky_widgets()
     commons.round_rect(  5, 677, 200, 2, 0, color, 1.0)
 
     cairo_destroy(cr)
+    cairo_surface_destroy(cs)
 end
 
