@@ -357,8 +357,8 @@ try {
             nombre:servicio,
             salidaConky:
                 `\${voffset 4}${alerta?`\${color ${COLOR_ALERTA}}`:''}${servicio}\n`+
-                `\${alignr 27}\${voffset -14}${estaIniciado}${alerta?'\${color}':''}\n`+
-                `\${alignr 36}\${voffset -14}${persistencia}`
+                `\${alignr 9}\${voffset -14}${estaIniciado}${alerta?'\${color}':''}\n`+
+                `\${alignr 18}\${voffset -14}${persistencia}`
         });
     }
 

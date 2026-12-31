@@ -15,8 +15,8 @@ conky.config = {
     gap_x = 326,
     gap_y = 129,
     alignment = 'top_left',
-    minimum_width = 198,
-    maximum_width = 198,
+    minimum_width = 180,
+    maximum_width = 180,
     draw_borders = false,
     draw_graph_borders = true,
     draw_outline = false,
@@ -32,6 +32,12 @@ conky.config = {
 }
 
 conky.text = [[
-${font Futura:size=11}SYSTEMD:${font}
+${font Futura:size=11}GENTOO:${font}
+${execpi 3600 ~/.conky/gentoo.sh }
+
+
+${voffset 8}${font Futura:size=11}SYSTEMD:${font}
+${voffset -9}${hr 2}
+${voffset -7}\
 ${execpi 30 node ~/.conky/systemd.js }
 ]]

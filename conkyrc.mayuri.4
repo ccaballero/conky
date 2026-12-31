@@ -62,4 +62,8 @@ ${voffset 4}read: ${diskio_read /dev/nvme0n1}
 ${diskiograph_read nvme0n1 36,250}
 ${voffset -2}write: ${diskio_write /dev/nvme0n1}
 ${diskiograph_write nvme0n1 36,250}
+
+
+${voffset 8}${font Futura:size=11}NVME:${font}
+${execpi 3600 node ~/.conky/nvme.js }
 ]]

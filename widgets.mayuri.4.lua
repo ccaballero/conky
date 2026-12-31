@@ -51,6 +51,7 @@ function conky_widgets()
     commons.round_rect(  5, 141, 252, 2, 0, color, 1.0)
     commons.round_rect(  5, 625, 252, 2, 0, color, 1.0)
     commons.round_rect(  5, 733, 252, 2, 0, color, 1.0)
+    commons.round_rect(  5, 917, 252, 2, 0, color, 1.0)
 
     sensor_bars(130, 150, 126, 5, 18, color)
 
