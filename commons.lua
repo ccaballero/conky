@@ -396,7 +396,7 @@ function helpers.draw_cover(xc, yc, width, height, t, color)
     if image == nil then return end
 
     _t=t*2
-    round_rect(
+    helpers.round_rect(
         xc-((width+_t)/2),
         yc-((height+_t)/2),
         width+_t,
