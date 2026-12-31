@@ -4,7 +4,9 @@ const fs=require('fs');
 const path=require('path');
 
 const I2C_DEVICES='/sys/bus/i2c/devices';
-const RAM_CACHE=path.join(process.env.XDG_RUNTIME_DIR||`/run/user/${process.getuid()}`,'conky-ram.json');
+const RUNTIME_DIR=process.env.XDG_RUNTIME_DIR||`/run/user/${process.getuid()}`;
+const RAM_CACHE=path.join(RUNTIME_DIR,'conky-ram.json');
+const BARS_FILE=path.join(RUNTIME_DIR,'conky-sensors'); // lo lee widgets.mayuri.4.lua
 const RAM_CACHE_MS=10000; // limita las llamadas a sudo a una lectura cada 10 s
 
 // Función auxiliar para extraer todas las temperaturas de una línea
@@ -100,11 +102,29 @@ function getRamTemps(){
     return temps;
 }
 
-function printRam(number,current){
-    console.log(`\${voffset 4}ram ${number}:`);
+const bars=[];
+
+// Imprime una fila (nombre y valor actual) y guarda los datos de su barra
+function printRow(name,current,high,crit){
+    console.log(`\${voffset 4}${name}:`);
     console.log(`\${alignr 180}\${voffset -16}${current}`);
-    console.log('${alignr 100}${voffset -16}+55.0°C');
-    console.log('${alignr 20}${voffset -16}+85.0°C');
+    bars.push([current,high,crit].map(value=>parseFloat(value)||0).join(' '));
+}
+
+function printRam(number,current){
+    printRow(`ram ${number}`,current,55,85);
+}
+
+// Una línea por fila, en el mismo orden: actual, high y crit (0 si no tiene)
+function writeBars(){
+    const temp=`${BARS_FILE}.${process.pid}`;
+
+    try{
+        fs.writeFileSync(temp,bars.map(bar=>`${bar}\n`).join(''));
+        fs.renameSync(temp,BARS_FILE);
+    }catch(error){
+        console.error('bars failure:',error.message);
+    }
 }
 
 try{
@@ -160,10 +180,7 @@ try{
                 const temps=parseTemps(line);
 
                 if(temps){
-                    console.log('${voffset 4}nvme 0:');
-                    console.log(`\${alignr 180}\${voffset -16}${temps.current}`);
-                    console.log('${alignr 100}${voffset -16}+89.8°C');
-                    console.log('${alignr 20}${voffset -16}+94.8°C');
+                    printRow('nvme 0',temps.current,89.8,94.8);
                 }
             }
 
@@ -171,10 +188,7 @@ try{
                 const temps=parseTemps(line);
 
                 if(temps){
-                    console.log('${voffset 4}nvme 1:');
-                    console.log(`\${alignr 180}\${voffset -16}${temps.current}`);
-                    console.log('${alignr 100}${voffset -16}');
-                    console.log('${alignr 20}${voffset -16}');
+                    printRow('nvme 1',temps.current);
                 }
             }
 
@@ -182,10 +196,7 @@ try{
                 const temps=parseTemps(line);
 
                 if(temps){
-                    console.log('${voffset 4}nvme 2:');
-                    console.log(`\${alignr 180}\${voffset -16}${temps.current}`);
-                    console.log('${alignr 100}${voffset -16}');
-                    console.log('${alignr 20}${voffset -16}');
+                    printRow('nvme 2',temps.current);
                 }
             }
         }
@@ -198,10 +209,7 @@ try{
             const temps=parseTemps(line);
 
             if(temps){
-                console.log('${voffset 4}acpi:');
-                console.log(`\${alignr 180}\${voffset -16}${temps.current}`);
-                console.log('${alignr 100}${voffset -16}');
-                console.log('${alignr 20}${voffset -16}');
+                printRow('acpi',temps.current);
             }
         }
 
@@ -213,10 +221,7 @@ try{
             const temps=parseTemps(line);
 
             if(temps){
-                console.log('${voffset 4}wi-fi:');
-                console.log(`\${alignr 180}\${voffset -16}${temps.current}`);
-                console.log('${alignr 100}${voffset -16}');
-                console.log('${alignr 20}${voffset -16}');
+                printRow('wi-fi',temps.current);
             }
         }
 
@@ -225,10 +230,7 @@ try{
             const temps=parseTemps(line);
 
             if(temps){
-                console.log('${voffset 4}cpu:');
-                console.log(`\${alignr 180}\${voffset -16}${temps.current}`);
-                console.log(`\${alignr 100}\${voffset -16}${temps.high}`);
-                console.log(`\${alignr 20}\${voffset -16}${temps.crit}`);
+                printRow('cpu',temps.current,temps.high,temps.crit);
             }
         }
 
@@ -243,14 +245,13 @@ try{
             ){
                 const coreNum=matchCore[1].padStart(2, '0');
 
-                console.log(`\${voffset 4}core ${coreNum}:`);
-                console.log(`\${alignr 180}\${voffset -16}${temps.current}`);
-                console.log(`\${alignr 100}\${voffset -16}${temps.high}`);
-                console.log(`\${alignr 20}\${voffset -16}${temps.crit}`);
+                printRow(`core ${coreNum}`,temps.current,temps.high,temps.crit);
             }
         }
     }
 }catch(error){
     console.error('sensors failure:', error.message);
 }
+
+writeBars();
 
