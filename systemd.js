@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const {execSync}=require('child_process');
+const {execSync,execFileSync}=require('child_process');
 
 // 1. LISTA DE OMISIÓN: Nombres de servicios que deseas ocultar (sin .service)
 const SERVICIOS_A_OMITIR=new Set([
@@ -146,7 +146,6 @@ const SERVICIOS_A_OMITIR=new Set([
     'canberra-system-shutdown',
     'canberra-system-shutdown-reboot',
     'console-getty',
-    'debug-shell',
     'emergency',
     'pam_namespace',
     'rescue',
@@ -159,7 +158,52 @@ const SERVICIOS_A_OMITIR=new Set([
     'ip6tables-restore',
     'ip6tables-store',
     'iptables-restore',
-    'iptables-store'
+    'iptables-store',
+
+    // --- Alias de servicios que ya aparecen con su nombre real ---
+    'display-manager',
+    'nmbd',
+    'smbd',
+    'winbindd',
+
+    // --- Piezas del sistema y del escritorio ---
+    'accounts-daemon',
+    'bolt',
+    'colord',
+    'dbus',
+    'hwloc-dump-hwdata',
+    'lm_sensors',
+    'polkit',
+    'speech-dispatcherd',
+    'switcheroo-control',
+    'tuned-ppd',
+    'udisks2',
+    'upower'
+]);
+
+// Instancias rutinarias de plantillas (la parte anterior a '@')
+const PLANTILLAS_A_OMITIR=new Set([
+    'alsa-card-wait',
+    'autovt',
+    'getty',
+    'modprobe',
+    'polkit-agent-helper',
+    'systemd-backlight',
+    'systemd-fsck',
+    'systemd-growfs',
+    'systemd-pcrlogin',
+    'user',
+    'user-runtime-dir'
+]);
+
+// Un servicio omitido reaparece si su archivo está fuera de este directorio
+const DIRECTORIO_DEL_SISTEMA='/usr/lib/systemd/system/';
+
+// Excepciones: unidades que NetworkManager genera en cada arranque
+const RUTAS_GENERADAS=new Set([
+    '/run/systemd/generator/NetworkManager-config-initrd.service',
+    '/run/systemd/generator/NetworkManager-initrd.service',
+    '/run/systemd/generator/NetworkManager-wait-online-initrd.service'
 ]);
 
 // 2. Configuración de textos/estados para Conky
@@ -167,6 +211,7 @@ const PERSISTENCIA_ON='o';
 const PERSISTENCIA_OFF='x';
 const INICIADO_ON='o';   // El servicio está corriendo [1]
 const INICIADO_OFF=' '; // El servicio está detenido [1]
+const INICIADO_FALLO='!'; // El servicio falló
 
 try {
     // Comando 1: Leer archivos de unidad del disco (Habilitado/Deshabilitado)
@@ -177,66 +222,124 @@ try {
         }
     );
 
-    // Comando 2: Leer el estado en tiempo real (Cuáles están realmente corriendo) [1]
-    const rawRunning=execSync(
-        'systemctl list-units --type=service --state=running --no-legend',
+    // Comando 2: Leer el estado en tiempo real de las unidades cargadas
+    const rawUnits=execSync(
+        'systemctl list-units --type=service --all --plain --no-legend',
         {
             encoding:'utf8'
         }
     );
 
-    // Guardar en un Set todos los servicios que están activos actualmente para cruzar los datos rápidamente [1]
+    const nombreDe=(unidad)=>unidad.replace(/\.service$/,'');
     const serviciosCorriendo=new Set();
+    const serviciosFallidos=new Set();
 
-    rawRunning
-    .trim()
-    .split('\n')
-    .forEach((linea)=>{
-        const partes=linea
-        .trim()
-        .split(/\s+/);
+    // Nombre -> estado de habilitación (enabled, disabled, static, etc.)
+    const servicios=new Map();
 
-        if(partes[0]){
-            serviciosCorriendo.add(partes[0].replace(/\.service$/,''));
-        }
-    });
-
-    const lineasArchivos=rawFiles.trim().split('\n');
-    const serviciosFormateados=[];
-
-    for(const linea of lineasArchivos){
+    for(const linea of rawFiles.trim().split('\n')){
         const partes=linea.trim().split(/\s+/);
 
-        if(partes.length<2){
+        // Las plantillas sin instancia (nombre@) no se pueden ejecutar
+        if(partes.length<2||partes[0].endsWith('@.service')){
             continue;
         }
 
-        let servicio=partes[0].replace(/\.service$/, '');
+        servicios.set(nombreDe(partes[0]),partes[1]);
+    }
 
-        const tipoEstado=partes[1]; // enabled, disabled, static, etc.
+    for(const linea of rawUnits.trim().split('\n')){
+        const [unidad,,activo,sub]=linea.trim().split(/\s+/);
 
-        // Ignorar si el servicio está en la lista de omisión, vacío o contiene '@'
-        if(
-            SERVICIOS_A_OMITIR.has(servicio)||
-            servicio===''||
-            servicio.includes('@')
-        ){
+        if(!unidad){
+            continue;
+        }
+
+        const servicio=nombreDe(unidad);
+
+        if(sub==='running'){
+            serviciosCorriendo.add(servicio);
+        }
+
+        if(activo==='failed'){
+            serviciosFallidos.add(servicio);
+        }
+
+        // Instancias '@' y otras unidades activas que no tienen archivo propio
+        if(!servicios.has(servicio)&&activo!=='inactive'){
+            servicios.set(servicio,'');
+        }
+    }
+
+    // Comando 3: Leer de qué archivo sale cada servicio
+    const rutas=new Map();
+    const rawShow=execFileSync(
+        'systemctl',
+        [
+            'show',
+            '-p',
+            'Names,FragmentPath,UnitFileState',
+            '--',
+            ...[...servicios.keys()].map((nombre)=>`${nombre}.service`)
+        ],
+        {
+            encoding:'utf8'
+        }
+    );
+
+    for(const bloque of rawShow.trim().split(/\n\n+/)){
+        const datos=Object.fromEntries(
+            bloque.split('\n').map((linea)=>{
+                const i=linea.indexOf('=');
+                return [linea.slice(0,i),linea.slice(i+1)];
+            })
+        );
+
+        // Names incluye los alias
+        for(const unidad of (datos.Names||'').split(' ')){
+            // systemctl entrecomilla y escapa los nombres que llevan '\'
+            const servicio=nombreDe(
+                unidad.replace(/^"|"$/g,'').replace(/\\\\/g,'\\')
+            );
+            rutas.set(servicio,datos.FragmentPath);
+
+            if(servicios.get(servicio)===''){
+                servicios.set(servicio,datos.UnitFileState);
+            }
+        }
+    }
+
+    const serviciosFormateados=[];
+
+    for(const [servicio,tipoEstado] of servicios){
+        const omitido=servicio.includes('@')?
+            PLANTILLAS_A_OMITIR.has(servicio.split('@')[0]):
+            SERVICIOS_A_OMITIR.has(servicio);
+
+        const ruta=rutas.get(servicio)||'';
+        const rutaConocida=
+            ruta.startsWith(DIRECTORIO_DEL_SISTEMA)||
+            RUTAS_GENERADAS.has(ruta);
+
+        // Lo omitido se oculta solo si no falló y sale de un archivo del sistema
+        if(omitido&&rutaConocida&&!serviciosFallidos.has(servicio)){
             continue;
         }
 
         // Determinar Columna 3: Persistencia (Arranque automático)
         const persistencia=(
             tipoEstado==='enabled'||
-            tipoEstado==='generated'||
-            tipoEstado==='static'
+            tipoEstado==='generated'
         )?
             PERSISTENCIA_ON:
             PERSISTENCIA_OFF;
 
         // Determinar Columna 2: ¿Está iniciado/corriendo ahora mismo? [1]
-        const estaIniciado=serviciosCorriendo.has(servicio)?
-            INICIADO_ON:
-            INICIADO_OFF;
+        const estaIniciado=serviciosFallidos.has(servicio)?
+            INICIADO_FALLO:
+            serviciosCorriendo.has(servicio)?
+                INICIADO_ON:
+                INICIADO_OFF;
 
         // Almacenar datos para ordenar alfabéticamente
         // Usamos ${goto} y ${alignr} para que las columnas no se desalinien por el largo del texto
