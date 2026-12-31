@@ -4,6 +4,7 @@ require 'imlib2'
 package.path = package.path .. ";/home/jacobian/.conky/?.lua"
 
 local commons = require("commons")
+require("network")
 
 function conky_widgets()
     local cs = conky_surface()

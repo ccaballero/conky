@@ -1,5 +1,9 @@
 # vim: ft=conkyrc
 
+package.path = package.path .. ";/home/jacobian/.conky/?.lua"
+
+local network = require("network")
+
 conky.config = {
     background = false,
     update_interval = 2.0,
@@ -41,18 +45,5 @@ ${diskiograph_write nvme0n1 40,200}
 
 ${voffset 2}${font Futura:size=12}NETWORK:${font}
 ${voffset 4}gw:
-${alignr 0}${voffset -16}${gw_ip}
-${voffset 4}eth0:
-${alignr 0}${voffset -16}${addr eth0}
-${alignr 0}${voffset 4}down: ${downspeed eth0}
-${alignr 0}${downspeedgraph eth0 40,200}
-${alignr 0}${voffset -2}up: ${upspeed eth0}
-${alignr 0}${upspeedgraph eth0 40,200}
-${voffset -2}wlan0:
-${alignr 0}${voffset -16}${addr wlan0}
-${alignr 0}${voffset 4}down: ${downspeed wlan0}
-${alignr 0}${downspeedgraph wlan0 40,200}
-${alignr 0}${voffset -2}up: ${upspeed wlan0}
-${alignr 0}${upspeedgraph wlan0 40,200}
-
-]]
+${alignr 0}${voffset -16}${gw_ip}${lua net_actualizar}
+]] .. network.texto()
